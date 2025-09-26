@@ -1,0 +1,7 @@
+timestamp,level,ip_address,user,message
+2025-08-14 11:12:05,INFO,192.168.1.10,user12,"Sent API request to /products"
+2025-08-14 11:12:09,ERROR,198.51.100.34,user12,"API response timeout"
+2025-08-14 11:13:27,WARNING,203.0.113.101,user08,"High latency detected on API calls"
+2025-08-14 11:14:45,INFO,192.0.2.44,user05,"Fetched latest customer data"
+2025-08-14 11:15:03,ERROR,198.51.100.90,user14,"Failed DNS lookup for external service"
+2025-08-14 11:16:21,INFO,192.168.1.22,user07,"Uploaded CSV data to server"

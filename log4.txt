@@ -1,0 +1,7 @@
+timestamp,level,ip_address,user,message
+2025-08-14 12:20:42,INFO,192.168.1.30,user21,"Started data import job"
+2025-08-14 12:21:15,ERROR,198.51.100.23,user21,"Database connection refused"
+2025-08-14 12:21:59,WARNING,203.0.113.44,user18,"Query execution taking longer than expected"
+2025-08-14 12:22:31,ERROR,198.51.100.55,user04,"Failed to write record to database"
+2025-08-14 12:23:45,INFO,192.0.2.11,user06,"Exported report to PDF"
+2025-08-14 12:24:13,ERROR,203.0.113.77,user16,"Null pointer exception in order service"

@@ -1,0 +1,42 @@
+ip_address,message,level,timestamp
+10.10.5.8,Application exception NullPointer in module orders,ERROR,2025-08-30 13:05:12
+10.10.5.8,Stacktrace top frame module orders line 214,ERROR,2025-08-30 13:05:13
+10.10.5.8,Failed to commit transaction database timeout,ERROR,2025-08-30 13:05:15
+10.10.5.8,Repeated failures detected service degraded,CRITICAL,2025-08-30 13:05:20
+10.10.5.8,Service restart initiated by watchdog,INFO,2025-08-30 13:06:00
+10.10.5.8,Health check failed dependency unavailable,ERROR,2025-08-30 13:07:41
+10.10.5.9,Database connection refused,ERROR,2025-08-30 13:08:05
+10.10.5.9,CRITICAL memory leak detected process pid 4421,CRITICAL,2025-08-30 13:09:10
+10.10.5.9,Garbage collection prolonged pause affecting latency,ERROR,2025-08-30 13:09:12
+172.16.4.20,Background job completed sync tasks,INFO,2025-08-30 13:20:00
+172.16.4.21,Configuration reload successful,INFO,2025-08-30 13:21:00
+10.10.5.8,Error writing to cache store timeout,ERROR,2025-08-30 13:22:30
+10.10.5.8,Failed to deserialize request payload,ERROR,2025-08-30 13:22:45
+10.10.5.9,High error rate observed requests per second spike,WARNING,2025-08-30 13:23:00
+172.16.4.20,Connection pool exhausted temporarily,ERROR,2025-08-30 13:25:12
+10.10.5.8,Dependency check failed third party API unreachable,ERROR,2025-08-30 13:27:00
+192.0.2.14,User reported timeout on checkout page,INFO,2025-08-30 13:30:45
+10.10.5.9,CRITICAL database corruption detected on replica,CRITICAL,2025-08-30 13:31:10
+10.10.5.8,Autoscaling triggered additional instance,INFO,2025-08-30 13:35:00
+10.10.5.9,Hotfix applied to prevent recurring crash,INFO,2025-08-30 13:40:00
+ip_address,message,level,timestamp
+10.10.5.8,Application exception NullPointer in module orders,ERROR,2025-08-30 13:05:12
+10.10.5.8,Stacktrace top frame module orders line 214,ERROR,2025-08-30 13:05:13
+10.10.5.8,Failed to commit transaction database timeout,ERROR,2025-08-30 13:05:15
+10.10.5.8,Repeated failures detected service degraded,CRITICAL,2025-08-30 13:05:20
+10.10.5.8,Service restart initiated by watchdog,INFO,2025-08-30 13:06:00
+10.10.5.8,Health check failed dependency unavailable,ERROR,2025-08-30 13:07:41
+10.10.5.9,Database connection refused,ERROR,2025-08-30 13:08:05
+10.10.5.9,CRITICAL memory leak detected process pid 4421,CRITICAL,2025-08-30 13:09:10
+10.10.5.9,Garbage collection prolonged pause affecting latency,ERROR,2025-08-30 13:09:12
+172.16.4.20,Background job completed sync tasks,INFO,2025-08-30 13:20:00
+172.16.4.21,Configuration reload successful,INFO,2025-08-30 13:21:00
+10.10.5.8,Error writing to cache store timeout,ERROR,2025-08-30 13:22:30
+10.10.5.8,Failed to deserialize request payload,ERROR,2025-08-30 13:22:45
+10.10.5.9,High error rate observed requests per second spike,WARNING,2025-08-30 13:23:00
+172.16.4.20,Connection pool exhausted temporarily,ERROR,2025-08-30 13:25:12
+10.10.5.8,Dependency check failed third party API unreachable,ERROR,2025-08-30 13:27:00
+192.0.2.14,User reported timeout on checkout page,INFO,2025-08-30 13:30:45
+10.10.5.9,CRITICAL database corruption detected on replica,CRITICAL,2025-08-30 13:31:10
+10.10.5.8,Autoscaling triggered additional instance,INFO,2025-08-30 13:35:00
+10.10.5.9,Hotfix applied to prevent recurring crash,INFO,2025-08-30 13:40:00

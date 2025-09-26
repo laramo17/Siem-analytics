@@ -1,0 +1,2 @@
+// Storage config
+module.exports = {};

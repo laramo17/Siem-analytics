@@ -1,0 +1,15 @@
+ip_address,timestamp,level,message
+192.168.1.10,2025-08-18 10:15:23,INFO,User login successful
+192.168.1.11,2025-08-18 10:16:01,ERROR,Failed login attempt
+192.168.1.11,2025-08-18 10:16:45,ERROR,Failed login attempt
+192.168.1.11,2025-08-18 10:17:10,ERROR,Failed login attempt
+192.168.1.11,2025-08-18 10:18:05,ERROR,Failed login attempt
+192.168.1.11,2025-08-18 10:18:50,ERROR,Failed login attempt
+192.168.1.11,2025-08-18 10:19:30,ERROR,Failed login attempt
+192.168.1.12,2025-08-18 10:20:12,INFO,User login successful
+192.168.1.13,2025-08-18 10:21:00,CRITICAL,SQL Injection attempt detected: UNION SELECT
+192.168.1.14,2025-08-18 10:22:30,WARNING,Malware detected in upload
+192.168.1.12,2025-08-18 10:23:01,INFO,User logout
+192.168.1.10,2025-08-18 10:24:05,INFO,User login successful
+192.168.1.11,2025-08-18 10:25:12,ERROR,Authentication failed
+192.168.1.13,2025-08-18 10:26:45,CRITICAL,SQL Injection attempt detected: DROP TABLE

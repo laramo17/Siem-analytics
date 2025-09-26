@@ -1,0 +1,2 @@
+// Auth config
+module.exports = {};

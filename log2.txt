@@ -1,0 +1,8 @@
+timestamp,level,ip_address,user,message
+2025-08-14 10:01:15,INFO,192.168.1.21,user05,"User logged in successfully"
+2025-08-14 10:02:33,WARNING,203.0.113.55,guest,"Multiple failed login attempts"
+2025-08-14 10:02:35,WARNING,203.0.113.55,guest,"Multiple failed login attempts"
+2025-08-14 10:03:01,ERROR,203.0.113.55,guest,"Account locked due to repeated failures"
+2025-08-14 10:04:22,ERROR,198.51.100.12,user09,"Unauthorized access to admin panel"
+2025-08-14 10:05:40,INFO,192.0.2.33,user15,"Viewed security dashboard"
+2025-08-14 10:06:59,WARNING,198.51.100.77,guest,"Suspicious IP address detected"

@@ -1,0 +1,42 @@
+ip_address,message,level,timestamp
+198.51.100.23,GET /search?q=1 UNION SELECT password FROM users,WARN,2025-09-02 21:12:01
+198.51.100.23,GET /login?user=admin' OR '1'='1' --,WARNING,2025-09-02 21:12:05
+203.0.113.77,SQL injection attempt payload UNION SELECT username,email FROM users,CRITICAL,2025-09-02 21:12:10
+198.51.100.45,POST /comment body contains DROP TABLE comments;,CRITICAL,2025-09-03 02:05:33
+203.0.113.77,GET /product?id=5; INSERT INTO orders VALUES,CRITICAL,2025-09-03 02:05:40
+192.0.2.100,Malformed query string suspicious characters,WARNING,2025-09-03 02:06:00
+198.51.100.23,Automated scanner detected payload UNION SELECT 1,1,1,WARNING,2025-09-02 21:13:00
+198.51.100.200,High rate of 404s and odd parameters,INFO,2025-09-03 09:00:00
+192.0.2.150,Referrer header contains SQL keywords DROP TABLE,ERROR,2025-09-03 09:05:10
+203.0.113.77,Suspicious sequence of requests matching SQL injection pattern,CRITICAL,2025-09-03 09:05:20
+198.51.100.23,Probe for common injection vectors failed input validation,WARNING,2025-09-03 09:06:00
+203.0.113.200,Normal page view index.html,INFO,2025-09-03 09:10:00
+192.0.2.150,GET /search?q=%27%20UNION%20SELECT%20credit_card,CRITICAL,2025-09-03 09:11:12
+198.51.100.45,POST /api/comment contained INSERT INTO users payload,CRITICAL,2025-09-03 09:12:00
+203.0.113.77,Multiple injection attempts blocked by WAF,INFO,2025-09-03 09:12:30
+198.51.100.23,Suspicious user agent and SQL keywords detected,WARNING,2025-09-03 09:13:00
+192.0.2.100,Regular asset fetch favicon.ico,INFO,2025-09-03 09:14:00
+203.0.113.77,Payload includes DROP TABLE sessions;,CRITICAL,2025-09-03 09:15:45
+198.51.100.45,SQL pattern detected UNION SELECT password FROM admin,CRITICAL,2025-09-03 09:16:12
+192.0.2.150,Normal API heartbeat,INFO,2025-09-03 09:20:00
+ip_address,message,level,timestamp
+198.51.100.23,GET /search?q=1 UNION SELECT password FROM users,WARN,2025-09-02 21:12:01
+198.51.100.23,GET /login?user=admin' OR '1'='1' --,WARNING,2025-09-02 21:12:05
+203.0.113.77,SQL injection attempt payload UNION SELECT username,email FROM users,CRITICAL,2025-09-02 21:12:10
+198.51.100.45,POST /comment body contains DROP TABLE comments;,CRITICAL,2025-09-03 02:05:33
+203.0.113.77,GET /product?id=5; INSERT INTO orders VALUES,CRITICAL,2025-09-03 02:05:40
+192.0.2.100,Malformed query string suspicious characters,WARNING,2025-09-03 02:06:00
+198.51.100.23,Automated scanner detected payload UNION SELECT 1,1,1,WARNING,2025-09-02 21:13:00
+198.51.100.200,High rate of 404s and odd parameters,INFO,2025-09-03 09:00:00
+192.0.2.150,Referrer header contains SQL keywords DROP TABLE,ERROR,2025-09-03 09:05:10
+203.0.113.77,Suspicious sequence of requests matching SQL injection pattern,CRITICAL,2025-09-03 09:05:20
+198.51.100.23,Probe for common injection vectors failed input validation,WARNING,2025-09-03 09:06:00
+203.0.113.200,Normal page view index.html,INFO,2025-09-03 09:10:00
+192.0.2.150,GET /search?q=%27%20UNION%20SELECT%20credit_card,CRITICAL,2025-09-03 09:11:12
+198.51.100.45,POST /api/comment contained INSERT INTO users payload,CRITICAL,2025-09-03 09:12:00
+203.0.113.77,Multiple injection attempts blocked by WAF,INFO,2025-09-03 09:12:30
+198.51.100.23,Suspicious user agent and SQL keywords detected,WARNING,2025-09-03 09:13:00
+192.0.2.100,Regular asset fetch favicon.ico,INFO,2025-09-03 09:14:00
+203.0.113.77,Payload includes DROP TABLE sessions;,CRITICAL,2025-09-03 09:15:45
+198.51.100.45,SQL pattern detected UNION SELECT password FROM admin,CRITICAL,2025-09-03 09:16:12
+192.0.2.150,Normal API heartbeat,INFO,2025-09-03 09:20:00
