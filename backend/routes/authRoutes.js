@@ -1,29 +1,21 @@
 const express = require('express');
-const router = express.Router();
+const { rateLimit } = require('express-rate-limit');
 const authController = require('../controllers/authController');
-const jwt = require('jsonwebtoken');
 const authMiddleware = require('../middleware/authMiddleware');
 
-// Signup & login
-router.post('/signup', authController.signup);
-router.post('/login', authController.login);
+const router = express.Router();
 
-// NEW: Token verification endpoint
-router.post('/verify-token', (req, res) => {
-  const token = req.body.token || req.headers.authorization?.split(' ')[1];
-  if (!token) return res.status(401).json({ message: 'No token provided' });
-
-  try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    res.json({ valid: true, user: decoded });
-  } catch (err) {
-    console.error('Token verification error:', err);
-    res.status(401).json({ valid: false, message: 'Invalid token' });
-  }
+// Against brute force: 10 failed attempts per address every 15 minutes
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  message: { error: 'Too many attempts. Try again in 15 minutes.' },
 });
 
-// Authenticated profile routes
+router.post('/signup', limiter, authController.signup);
+router.post('/login', limiter, authController.login);
 router.get('/me', authMiddleware, authController.me);
-router.put('/me', authMiddleware, authController.updateMe);
+router.put('/me', limiter, authMiddleware, authController.updatePassword);
 
 module.exports = router;

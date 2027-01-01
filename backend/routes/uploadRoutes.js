@@ -1,31 +1,15 @@
-// const express = require('express');
-// const multer = require('multer');
-// const uploadController = require('../controllers/uploadController');
-
-// const router = express.Router();
-
-// // Use memory storage so file buffer is available
-// const storage = multer.memoryStorage();
-// const upload = multer({ storage });
-
-// router.post('/', upload.single('file'), uploadController.uploadFile);
-
-// module.exports = router;
-
-
 const express = require('express');
 const multer = require('multer');
-const uploadController = require('../controllers/uploadController');
-const authMiddleware = require('../middleware/authMiddleware'); // add this
+const logsController = require('../controllers/logsController');
+const authMiddleware = require('../middleware/authMiddleware');
 
 const router = express.Router();
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024, files: 1 },
+  defParamCharset: 'utf8',
+});
 
-// Use memory storage so file buffer is available
-const storage = multer.memoryStorage();
-const upload = multer({ storage });
-
-// Protect upload route
-router.post('/', authMiddleware, upload.single('file'), uploadController.uploadFile);
+router.post('/', authMiddleware, upload.single('file'), logsController.upload);
 
 module.exports = router;
-
