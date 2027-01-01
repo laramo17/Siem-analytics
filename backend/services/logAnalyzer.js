@@ -1,127 +1,153 @@
-// Very lightweight parser that supports CSV with headers or plain text logs.
-// Expected CSV headers include at least: timestamp, level, message, ip_address (optional)
-function parseCSVLogs(rawText) {
-  if (!rawText || typeof rawText !== 'string') return [];
+// Applies the detection rules to a log file
+const { parseLogs } = require('./logParser');
+const { ATTACKS, REPORTS, THRESHOLDS, BRUTE_FORCE, INTRUSION, isHttpRequest, isFailedLogin, isLogin, isError } = require('./rules');
 
-  const text = rawText.trim();
-  if (text.length === 0) return [];
+const LEVELS = ['critical', 'warning', 'info'];
+const MAX_MESSAGE = 2000; // characters searched in each message
+const MAX_POINTS = 60; // on the timeline
+const MAX_ALERTS = 500;
+const MAX_IPS = 100;
 
-  const lines = text.split(/\r?\n/);
-  if (lines.length === 0) return [];
+const ALL_SIGNATURES = [...ATTACKS, ...REPORTS];
 
-  // If looks like CSV (has commas in header), parse as CSV
-  const headerLine = lines[0];
-  const isCsv = headerLine.includes(',');
-
-  if (isCsv) {
-    const headers = headerLine.split(',').map(h => h.trim().toLowerCase());
-    const timestampIdx = headers.indexOf('timestamp');
-    const levelIdx = headers.indexOf('level');
-    const messageIdx = headers.indexOf('message');
-    const ipIdx = headers.indexOf('ip_address');
-
-    const results = [];
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i];
-      if (!line) continue;
-      const cols = line.split(',');
-      // Naive CSV split; acceptable for simple logs
-      results.push({
-        timestamp: timestampIdx >= 0 ? cols[timestampIdx]?.trim() : undefined,
-        level: levelIdx >= 0 ? cols[levelIdx]?.trim() : undefined,
-        message: messageIdx >= 0 ? cols[messageIdx]?.trim() : line.trim(),
-        ip_address: ipIdx >= 0 ? cols[ipIdx]?.trim() : undefined,
-      });
-    }
-    return results;
-  }
-
-  // Fallback: parse as generic text lines like: "2025-09-26T12:00:00Z ERROR 1.2.3.4 Failed login ..."
-  const results = [];
-  for (const line of lines) {
-    if (!line) continue;
-    const match = line.match(/^(\S+)\s+(INFO|WARN|WARNING|ERROR|CRITICAL|FATAL)\s+(\d+\.\d+\.\d+\.\d+)?\s*(.*)$/i);
-    results.push({
-      timestamp: match ? match[1] : undefined,
-      level: match ? match[2] : undefined,
-      ip_address: match ? match[3] : undefined,
-      message: match ? match[4] : line,
-    });
-  }
-  return results;
+// Attackers hide their payload: "%27%20UNION/**/SELECT" becomes "' UNION SELECT"
+function reveal(message) {
+  const decode = (text) => text.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+  return decode(decode(message.slice(0, MAX_MESSAGE)))
+    .replace(/\/\*!\d*/g, ' ') // MySQL runs the content of /*!50000 ... */
+    .replace(/(\/\*[^*]*)?\*\//g, ' ')
+    .replace(/[\s+]+/g, ' ');
 }
 
-function analyzeLogs(logText) {
-  const alerts = [];
-  const logs = parseCSVLogs(logText);
+function findSignature(event) {
+  const message = reveal(event.message);
+  const signatures = isHttpRequest(event) ? ATTACKS : ALL_SIGNATURES;
+  return signatures.find(({ patterns, except }) => patterns.some((p) => p.test(message)) && !except?.test(message));
+}
 
-  const ipStats = {};
-  const traffic = {};
-  const attackSources = {};
+// Events that belong to a burst: at least `count` of them within `period`. Events are sorted by time.
+function findBursts(events, { count, period }) {
+  const found = [];
+  let first = 0; // start of the current period
+  let next = 0; // first event not yet added to `found`
+  let total = 0;
+  events.forEach((event, i) => {
+    total += event.repeat;
+    while (event.time - events[first].time > period) total -= events[first++].repeat;
+    if (total < count) return;
+    found.push(...events.slice(Math.max(first, next), i + 1));
+    next = i + 1;
+  });
+  return found;
+}
 
-  for (const log of logs) {
-    const ip = log.ip_address;
-    const time = log.timestamp?.split(" ")[0]; // group by day (or hour if logs are detailed)
+// Logins that succeed when `count` failures came from the same address within `period`
+function findIntrusions(events, { count, period }) {
+  const attempts = events.filter((event) => isFailedLogin(event) || isLogin(event));
+  const failuresOf = (event) => (isFailedLogin(event) ? event.repeat : 0);
+  let first = 0;
+  let failures = 0;
+  return attempts.filter((event) => {
+    failures += failuresOf(event);
+    while (event.time - attempts[first].time > period) failures -= failuresOf(attempts[first++]);
+    return failures >= count && !isFailedLogin(event);
+  });
+}
 
-    if (!ipStats[ip]) {
-      ipStats[ip] = { failedLogins: 0, totalRequests: 0, errors: 0 };
+const sumEvents = (events) => events.reduce((total, event) => total + event.repeat, 0);
+
+// Number of events over time, with a step that keeps the chart readable
+function buildTimeline(events, flagged) {
+  if (events.length === 0) return [];
+  const start = events[0].time;
+  const duration = events.at(-1).time - start;
+  const steps = [1, 10, 60, 600, 3600, 6 * 3600, 24 * 3600, 7 * 24 * 3600, 30 * 24 * 3600].map((s) => s * 1000);
+  const step = steps.find((s) => duration / s < MAX_POINTS) || Math.ceil(duration / MAX_POINTS);
+
+  const origin = Math.floor(start / step) * step;
+  const points = [];
+  for (const event of events) {
+    const index = Math.floor((event.time - origin) / step);
+    while (points.length <= index) {
+      points.push({ time: new Date(origin + points.length * step).toISOString(), events: 0, suspicious: 0 });
     }
-
-    ipStats[ip].totalRequests++;
-
-    // Group traffic
-    if (time) {
-      traffic[time] = (traffic[time] || 0) + 1;
-    }
-
-    // Failed login
-    if (/Failed login|Authentication failed/i.test(log.message)) {
-      ipStats[ip].failedLogins++;
-    }
-
-    // Errors
-    if (/ERROR|CRITICAL|FATAL/i.test(log.level)) {
-      ipStats[ip].errors++;
-    }
-
-    // SQL Injection
-    if (/UNION SELECT|DROP TABLE|INSERT INTO|SQL Injection/i.test(log.message)) {
-      alerts.push({ type: "critical", message: `🚨 SQL Injection détectée depuis IP ${ip}` });
-      attackSources[ip] = (attackSources[ip] || 0) + 1;
-    }
-
-    // Malware
-    if (/malware|virus|trojan/i.test(log.message)) {
-      alerts.push({ type: "warning", message: `🦠 Malware détecté depuis IP ${ip}` });
-      attackSources[ip] = (attackSources[ip] || 0) + 1;
-    }
+    points[index].events += event.repeat;
+    if (flagged.has(event)) points[index].suspicious += event.repeat;
   }
+  return points;
+}
 
-  // Analyze IP stats
-  for (const [ip, stats] of Object.entries(ipStats)) {
-    if (stats.failedLogins > 5) {
-      alerts.push({ type: "critical", message: `🚨 ${ip} : ${stats.failedLogins} tentatives échouées.` });
+// One alert per rule and per address, the most serious first
+function findAlerts(events, dated) {
+  const alerts = new Map();
+  const flagged = new Set();
+  const report = ({ title, level }, event) => {
+    const key = `${title}|${event.ip}`;
+    if (!alerts.has(key)) {
+      alerts.set(key, { title, level, ip: event.ip, count: 0, firstSeen: null, lastSeen: null, example: event.message.slice(0, 300) });
     }
-    if (stats.errors > 10) {
-      alerts.push({ type: "warning", message: `⚠️ ${ip} : ${stats.errors} erreurs.` });
+    const alert = alerts.get(key);
+    alert.count += event.repeat;
+    if (event.time !== null) {
+      const time = new Date(event.time).toISOString();
+      if (!alert.firstSeen || time < alert.firstSeen) alert.firstSeen = time;
+      if (!alert.lastSeen || time > alert.lastSeen) alert.lastSeen = time;
     }
-    if (stats.totalRequests > 200) {
-      alerts.push({ type: "info", message: `📈 ${ip} : ${stats.totalRequests} requêtes (scan ou DDoS).` });
-    }
-  }
-
-  // Build summary
-  const summary = {
-    critical: alerts.filter(a => a.type === "critical").length,
-    warning: alerts.filter(a => a.type === "warning").length,
-    info: alerts.filter(a => a.type === "info").length
+    flagged.add(event);
   };
 
-  // Convert objects to arrays for charts
-  const trafficArr = Object.entries(traffic).map(([time, requests]) => ({ time, requests }));
-  const attackSourcesArr = Object.entries(attackSources).map(([ip, value]) => ({ name: ip, value }));
+  for (const event of events) {
+    const signature = findSignature(event);
+    if (signature) report(signature, event);
+  }
+  for (const [ip, group] of Map.groupBy(dated, (event) => event.ip)) {
+    if (!ip) continue;
+    for (const rule of THRESHOLDS) {
+      findBursts(group.filter(rule.test), rule).forEach((event) => report(rule, event));
+    }
+    findIntrusions(group, BRUTE_FORCE).forEach((event) => report(INTRUSION, event));
+  }
 
-  return { alerts, ipStats, summary, traffic: trafficArr, attackSources: attackSourcesArr };
+  const sorted = [...alerts.values()].sort(
+    (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || b.count - a.count
+  );
+  return { alerts: sorted, flagged };
+}
+
+function countByIp(events, { alerts, flagged }) {
+  const alertsByIp = Map.groupBy(alerts, (alert) => alert.ip);
+  return [...Map.groupBy(events.filter((event) => event.ip), (event) => event.ip)]
+    .map(([ip, group]) => ({
+      ip,
+      events: sumEvents(group),
+      suspicious: sumEvents(group.filter((event) => flagged.has(event))),
+      failedLogins: sumEvents(group.filter(isFailedLogin)),
+      errors: sumEvents(group.filter(isError)),
+      alerts: alertsByIp.get(ip)?.length || 0,
+    }))
+    .sort((a, b) => b.alerts - a.alerts || b.events - a.events);
+}
+
+function analyzeLogs(text) {
+  const events = parseLogs(text);
+  const dated = events.filter((event) => event.time !== null).sort((a, b) => a.time - b.time);
+  const { alerts, flagged } = findAlerts(events, dated);
+  const ipStats = countByIp(events, { alerts, flagged });
+
+  const countLevel = (level) => alerts.filter((alert) => alert.level === level).length;
+  return {
+    summary: {
+      events: sumEvents(events),
+      undated: events.length - dated.length,
+      ips: ipStats.length,
+      critical: countLevel('critical'),
+      warning: countLevel('warning'),
+      info: countLevel('info'),
+    },
+    alerts: alerts.slice(0, MAX_ALERTS),
+    timeline: buildTimeline(dated, flagged),
+    ipStats: ipStats.slice(0, MAX_IPS),
+  };
 }
 
 module.exports = { analyzeLogs };
