@@ -1,86 +1,193 @@
 .dashboard-container {
-  padding: 2rem;
-  font-family: "Segoe UI", sans-serif;
-  background: #f9fafc;
+  box-sizing: border-box;
   min-height: 100vh;
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 2rem;
+  color: #1e293b;
+}
+
+body:has(.dashboard-container) {
+  background: #f3f6fb;
+}
+
+.dashboard-container svg.lucide {
+  flex-shrink: 0;
+  width: 1.1rem;
+  height: 1.1rem;
 }
 
 .dashboard-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
 }
 
-.header-left h1 {
+.dashboard-header h1 {
+  margin: 1rem 0 0.25rem;
+}
+
+.dashboard-header p {
   margin: 0;
+  color: #64748b;
+  overflow-wrap: anywhere;
 }
 
-.back-btn, .export-btn {
-  display: flex;
+.back-btn,
+.export-btn,
+.tab-btn {
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border: none;
   padding: 0.6rem 1rem;
+  border: none;
   border-radius: 8px;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 0.95rem;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.back-btn { background: #eee; }
-.export-btn { background: #4DA6FF; color: white; }
-
-.tab-nav {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
+.back-btn:hover,
+.tab-btn:hover {
+  background: #cbd5e1;
 }
 
-.tab-btn {
-  background: #f1f1f1;
-  border: none;
-  padding: 0.6rem 1rem;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.tab-btn.active {
-  background: #4DA6FF;
+.export-btn,
+.tab-btn[aria-pressed='true'] {
+  background: #2563eb;
   color: white;
+}
+
+.export-btn:hover {
+  background: #1d4ed8;
+}
+
+.tab-nav,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
 }
 
 .stats-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .card {
   padding: 1rem;
+  border: none;
   border-radius: 10px;
-  font-weight: bold;
+  background: #e2e8f0;
+  color: #1e293b;
+  font-size: 0.95rem;
   text-align: center;
 }
 
+.card strong {
+  display: block;
+  font-size: 1.75rem;
+}
+
+button.card {
+  cursor: pointer;
+}
+
+button.card:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
 .card.critical { background: #ffe0e0; }
-.card.warning { background: #fff3e0; }
-.card.info { background: #e0f7ff; }
-.card.total { background: #e0ffe0; }
+.card.warning { background: #ffedcc; }
+.card.info { background: #dbeefe; }
 
-.chart-section {
-  background: white;
+.panel-white {
+  margin-bottom: 1.5rem;
   padding: 1.5rem;
+  background: white;
   border-radius: 10px;
-  margin-bottom: 2rem;
-  box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
-.alert {
-  padding: 0.8rem 1rem;
-  border-radius: 8px;
-  margin-bottom: 0.6rem;
+.panel-white h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
 }
 
-.alert.critical { background: #ffe0e0; }
-.alert.warning { background: #fff3e0; }
-.alert.info { background: #e0f7ff; }
+.panel-white text {
+  font-size: 0.8rem;
+  fill: #475569;
+}
+
+.legend-text {
+  margin-right: 0.75rem;
+  color: #1e293b;
+}
+
+.note {
+  color: #64748b;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.7rem;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.alert-title {
+  min-width: 260px;
+  white-space: normal;
+}
+
+.alert-title code {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.level.critical { background: #ffe0e0; color: #a51d1d; }
+.level.warning { background: #ffedcc; color: #854d0e; }
+.level.info { background: #dbeefe; color: #1d4f91; }
+
+@media (max-width: 600px) {
+  .dashboard-container {
+    padding: 1rem;
+  }
+}
